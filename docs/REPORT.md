@@ -17,7 +17,7 @@
 | Source code | https://github.com/LK-Hour/MiniCloudOps |
 | CI/CD pipeline runs | https://github.com/LK-Hour/MiniCloudOps/actions |
 | Container images (GHCR) | https://github.com/LK-Hour?tab=packages · `ghcr.io/lk-hour/miniops-{target,monitoring,incident,notification}-service`, `ghcr.io/lk-hour/miniops-frontend` |
-| Running application (GitHub Codespaces) | Dashboard: `<DASHBOARD_URL>` · Grafana: `<GRAFANA_URL>` · API gateway: `<GATEWAY_URL>/health` |
+| Running application (GitHub Codespaces) | Dashboard: https://miniops-deploy-5j46vpw7rq9hp66w-3000.app.github.dev · Grafana (read-only without login): https://miniops-deploy-5j46vpw7rq9hp66w-3001.app.github.dev · API gateway: https://miniops-deploy-5j46vpw7rq9hp66w-8080.app.github.dev/health  |
 | Deployment guide | [docs/DEPLOYMENT.md](DEPLOYMENT.md) |
 | Specification | [docs/MiniCloudOps.md](MiniCloudOps.md) |
 | Testing documentation | [docs/TESTING.md](TESTING.md) |
