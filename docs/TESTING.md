@@ -4,7 +4,7 @@ MiniOps is tested at three levels. Each one answers a different question.
 
 | Level | Question it answers | Where | Runs | Count |
 | --- | --- | --- | --- | --- |
-| Unit and API | Does each service behave correctly on its own? | `services/*/tests/` | `make test`, CI on every push | 150 |
+| Unit and API | Does each service behave correctly on its own? | `services/*/tests/` | `make test`, CI on every push | 209 |
 | Integration | Do the four services work together through the gateway? | `tests/integration/` | `make integration`, CI on every push | 14 |
 | Demo Lab | Can a person see the platform detect, investigate and recover from failures? | Dashboard → Demo Lab | By hand, in the browser | 8 scenarios |
 
@@ -98,7 +98,7 @@ On the final version (Python 3.12, Docker Compose v2):
 
 | Suite | Result |
 | --- | --- |
-| Unit and API | 150 passed |
+| Unit and API | 209 passed |
 | Integration | 14 passed (about 20 s) |
 | Demo Lab | 8 of 8 scenarios passed |
 | Lint (`ruff check services tests`) | Clean |
