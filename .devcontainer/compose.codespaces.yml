@@ -10,6 +10,14 @@ services:
       GF_AUTH_ANONYMOUS_ENABLED: "true"
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
 
+  # The codespace runs Docker 29 with the containerd image store. cAdvisor 0.49
+  # cannot read that store ("failed to identify the read-write layer ID"), and
+  # newer cAdvisor reaches Docker through containerd, whose socket lives under
+  # /var/run/docker/ in Docker-in-Docker.
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.55.1
+    command: ["--containerd=/var/run/docker/containerd/containerd.sock"]
+
   # A nested container's root is not a shared mount, so "rslave" fails there.
   node-exporter:
     volumes:
