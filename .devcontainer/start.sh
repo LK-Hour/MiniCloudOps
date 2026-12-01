@@ -36,6 +36,9 @@ for _ in $(seq 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
 make deploy
 status=$?
 
+# Make the public URLs work even when nobody opens the codespace in an editor.
+bash .devcontainer/publish-ports.sh
+
 grafana_pw=$(grep '^GRAFANA_ADMIN_PASSWORD=' .env | cut -d= -f2)
 cat <<EOF
 

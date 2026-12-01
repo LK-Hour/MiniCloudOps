@@ -10,6 +10,8 @@
     // (Alloy), cAdvisor and node-exporter behave as on a normal Linux host.
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
     "ghcr.io/devcontainers/features/github-cli:1": {},
+    // SSH server: `gh codespace ssh` for redeploys and debugging from a local terminal.
+    "ghcr.io/devcontainers/features/sshd:1": {},
     "ghcr.io/devcontainers/features/python:1": { "version": "3.12" }
   },
   // 2 cores / 8 GB runs all containers and gives ~60 h/month on the free plan.
