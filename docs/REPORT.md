@@ -17,7 +17,8 @@
 | Source code | https://github.com/LK-Hour/MiniCloudOps |
 | CI/CD pipeline runs | https://github.com/LK-Hour/MiniCloudOps/actions |
 | Container images (GHCR) | https://github.com/LK-Hour?tab=packages · `ghcr.io/lk-hour/miniops-{target,monitoring,incident,notification}-service`, `ghcr.io/lk-hour/miniops-frontend` |
-| Running application | Local deployment: http://localhost:3000 (dashboard), :8080 (API gateway), :3001 (Grafana), :9090 (Prometheus) |
+| Running application (GitHub Codespaces) | Dashboard: `<DASHBOARD_URL>` · Grafana: `<GRAFANA_URL>` · API gateway: `<GATEWAY_URL>/health` |
+| Deployment guide | [docs/DEPLOYMENT.md](DEPLOYMENT.md) |
 | Specification | [docs/MiniCloudOps.md](MiniCloudOps.md) |
 | Testing documentation | [docs/TESTING.md](TESTING.md) |
 
@@ -61,7 +62,7 @@ The application is split along the four steps of the monitoring workflow. Each s
 | **Target** | Registers the applications to monitor and validates their URLs, including SSRF protection | `target_db`: targets | — |
 | **Monitoring** | Runs the scheduler and health checks, counts consecutive failures, and decides when an incident opens or resolves. Also reads container metrics from Prometheus | `monitoring_db`: health checks, target state | Target, Incident, Prometheus |
 | **Incident** | Keeps the incident record and its state machine (OPEN → ACKNOWLEDGED → RESOLVED) with a timeline | `incident_db`: incidents, events | Notification |
-| **Notification** | Stores one notification per incident event and forwards it to Telegram | `notification_db`: notifications | Telegram (optional) |
+| **Notification** | Stores one notification per incident event and forwards it to Telegram | `notification_db`: notifications | Telegram (optional); Target, Monitoring, Incident (bot commands) |
 
 The split gives each service a single reason to change, and contains failures:
 
@@ -151,7 +152,7 @@ Calls are idempotent where retries are possible:
 **CI/CD pipeline** (`.github/workflows/ci-cd.yml`). It runs on every push and pull request:
 
 1. **Validate:** `ruff` lint and `docker compose config`.
-2. **Test:** 150 unit and API tests across the four services in parallel, plus a production build of the frontend.
+2. **Test:** 209 unit and API tests across the four services in parallel, plus a production build of the frontend.
 3. **Integration:** starts the whole stack in the runner and runs 14 end-to-end tests through the gateway.
 4. **Build and publish:** builds 5 images with layer caching. On pushes, not on pull requests, it publishes them to GHCR with these tags:
    - `latest` (default branch)
@@ -161,13 +162,15 @@ Calls are idempotent where retries are possible:
 
    Publishing depends on every test job, so a broken commit never produces an image.
 
-**Deployment.** Deployment is local by design: it targets the machine that runs MiniOps, not a cloud provider. `make deploy`:
+**Deployment.** MiniOps is deployed to **GitHub Codespaces**, a cloud Linux VM (2 cores, 8 GB) with its own Docker daemon. A VM was chosen over platforms such as Render or Railway because the observability stack needs the host: Alloy reads the Docker socket to collect logs, and cAdvisor and Node Exporter read the host's `/sys` and `/proc`. Those platforms run one container per app and give neither.
 
-- pulls the published images from GHCR, so nothing is built locally;
-- recreates the containers;
-- runs `scripts/healthcheck.sh` to verify every service.
+The configuration lives in `.devcontainer/`. On every start the codespace:
 
-`IMAGE_TAG` in `.env` pins a version, which makes rollback a one-line change.
+- creates `.env` with random passwords (first start only);
+- runs `make deploy`, which pulls the published images from GHCR (nothing is built in the VM), recreates the containers and runs `scripts/healthcheck.sh` to verify every service;
+- makes the dashboard, Grafana and API gateway reachable at public HTTPS URLs.
+
+After CI publishes new images, `make deploy` in the codespace rolls them out. `IMAGE_TAG` in `.env` pins a version, which makes rollback a one-line change. The same command deploys to any Linux machine with Docker. [docs/DEPLOYMENT.md](DEPLOYMENT.md) has the step-by-step guide.
 
 ## 6. Observability
 
@@ -211,14 +214,14 @@ Custom metrics:
 
 The same method found two real bugs during development:
 
-- **Slow checks.** The logs showed each check taking about 6 s. They traced it to a DNS lookup timing out on every check. A cache fixed it, and a check now takes about 50 ms.
-- **Failing manual checks.** The logs showed manual checks failing during an Incident Service outage. They traced it to retries of a host name that no longer existed. A missing host name is no longer retried.
+- **Slow checks.** The logs showed each check taking about 6 s. We traced it to a DNS lookup timing out on every check. A cache fixed it, and a check now takes about 50 ms.
+- **Failing manual checks.** The logs showed manual checks failing during an Incident Service outage. We traced it to retries of a host name that no longer existed. A missing host name is no longer retried.
 
 ## 7. Testing and results
 
 | Suite | Result |
 | --- | --- |
-| Unit and API tests (pytest, SQLite and mocked HTTP) | 150 passed |
+| Unit and API tests (pytest, SQLite and mocked HTTP) | 209 passed |
 | Integration tests (live stack, through the gateway) | 14 passed, about 20 s |
 | Demo Lab scenarios | 8 of 8 passed |
 

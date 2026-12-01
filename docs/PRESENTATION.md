@@ -103,7 +103,7 @@ validate ─► unit tests ×4 ─► integration (full stack) ─► build ─�
             frontend build ──────────────────────────────┘
 ```
 
-**Deploy:** `make deploy` pulls the images from GHCR, restarts and runs health checks. Local and open source by design.
+**Deploy:** a GitHub Codespace (cloud VM) runs `make deploy` on start: it pulls the images from GHCR, restarts and runs health checks, then publishes the dashboard and Grafana at public HTTPS URLs.
 
 <!-- Speaker (5:00–6:00): show the Actions run and the GHCR packages page. -->
 
@@ -154,7 +154,7 @@ The same method found **two real bugs**: checks taking 6 s (a DNS timeout, now 5
 
 | | |
 | --- | --- |
-| Unit and API tests | **150 passed** |
+| Unit and API tests | **209 passed** |
 | Integration tests (live stack) | **14 passed** |
 | Demo Lab scenarios | **8 of 8 passed** |
 | Images | 5, published to GHCR on every green push to `main` |

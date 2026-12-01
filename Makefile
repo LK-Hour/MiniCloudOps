@@ -22,10 +22,10 @@ build: ## Build all images
 	$(COMPOSE) build
 
 pull: ## Pull published images from GHCR
-	$(COMPOSE) pull --ignore-buildable
+	$(COMPOSE) pull
 
 deploy: env ## Pull latest images, restart, verify health (CI/CD stage 5)
-	$(COMPOSE) pull --ignore-buildable
+	$(COMPOSE) pull
 	$(COMPOSE) up -d --no-build
 	./scripts/healthcheck.sh
 

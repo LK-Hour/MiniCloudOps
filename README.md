@@ -2,7 +2,7 @@
 
 **A lightweight, distributed infrastructure monitoring platform.**
 
-Register your applications, watch their health and resource use, and manage the resulting incidents from one dashboard. MiniOps is built from four FastAPI microservices, runs entirely on localhost with Docker Compose, and is tested and published by a GitHub Actions pipeline.
+Register your applications, watch their health and resource use, and manage the resulting incidents from one dashboard. MiniOps is built from four FastAPI microservices, runs with Docker Compose on localhost or in the cloud (GitHub Codespaces), and is tested and published by a GitHub Actions pipeline.
 
 > Status: **Version 1 complete.** All ten roadmap phases are done: four services, the dashboard, Docker Compose, CI/CD with integration tests, metrics, centralized logs and Telegram alerts. See the [roadmap](#roadmap).
 
@@ -318,7 +318,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for branching, commits and pull requests.
 ## Testing
 
 ```bash
-make test          # 150 unit + API tests across the four services (pytest)
+make test          # 209 unit + API tests across the four services (pytest)
 make lint          # ruff
 make demo          # start the stack with the sandbox app, then:
 make integration   # 14 end-to-end tests through the gateway (about 20 s)
@@ -364,7 +364,7 @@ Details and results: [docs/TESTING.md](docs/TESTING.md).
 2. **Test:** pytest for each service and a frontend build, then the **integration tests on the full stack** (`docker compose --profile demo up --wait`).
 3. **Build:** a Docker image for each service and for the frontend, only when every test job passed.
 4. **Publish:** on push (not PRs), images go to `ghcr.io/<owner>/miniops-<service>`, tagged `latest` (default branch), the branch name, `sha-<commit>`, and the version for `v*` tags.
-5. **Local run:** on the demo machine, set `GHCR_OWNER` in `.env` and run `make deploy` (pull, restart, health check).
+5. **Deploy:** a GitHub Codespace (cloud VM) runs `make deploy` on start: it pulls the images from GHCR, restarts the stack and runs the health check. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). The same command deploys to any Linux machine with Docker.
 
 ## Team
 
@@ -386,10 +386,10 @@ Details and results: [docs/TESTING.md](docs/TESTING.md).
 - [x] 6. Monitoring: Prometheus, exporters, Grafana
 - [x] 7. Logging: Loki and Alloy
 - [x] 8. CI/CD: GitHub Actions and GHCR
-- [x] 9. Local run: full stack on localhost
+- [x] 9. Deployment: full stack on localhost and in GitHub Codespaces (cloud VM)
 - [x] 10. Validation: failure tests and final documentation
 
-**Not planned:** user accounts and login (MiniOps is local-only by design), cloud hosting, Kubernetes, distributed tracing. Ideas for later: email alerts, monitoring several machines.
+**Not planned:** user accounts and login, managed cloud hosting (AWS, Azure, GCP), Kubernetes, distributed tracing. Ideas for later: email alerts, monitoring several machines.
 
 ## License
 

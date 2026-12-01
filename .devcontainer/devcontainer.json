@@ -1,0 +1,30 @@
+// MiniOps cloud deployment on GitHub Codespaces.
+// Create: GitHub repo → Code → Codespaces → Create codespace on main.
+// On every start the codespace pulls the published images from GHCR and runs the
+// full stack (make deploy), then makes the dashboard, Grafana and gateway public.
+{
+  "name": "MiniOps (cloud deployment)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    // A real Docker daemon inside the codespace: bind mounts, the Docker socket
+    // (Alloy), cAdvisor and node-exporter behave as on a normal Linux host.
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/python:1": { "version": "3.12" }
+  },
+  // 2 cores / 8 GB runs all containers and gives ~60 h/month on the free plan.
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "forwardPorts": [3000, 3001, 8080, 9090],
+  "portsAttributes": {
+    "3000": { "label": "Dashboard", "onAutoForward": "openBrowser" },
+    "3001": { "label": "Grafana" },
+    "8080": { "label": "API gateway" },
+    "9090": { "label": "Prometheus" }
+  },
+  "postCreateCommand": "pip install -q -r tests/requirements.txt",
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "postAttachCommand": "bash .devcontainer/publish-ports.sh",
+  "customizations": {
+    "codespaces": { "openFiles": ["docs/DEPLOYMENT.md"] }
+  }
+}

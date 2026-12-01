@@ -1,0 +1,16 @@
+# Overrides for running inside GitHub Codespaces (merged over docker-compose.yml
+# through COMPOSE_FILE in .env, which .devcontainer/start.sh writes).
+services:
+  # Behind the Codespaces HTTPS proxy Grafana must know its public URL,
+  # otherwise it rejects logins with "origin not allowed".
+  # Anonymous viewers can open the dashboards (read-only) without a password.
+  grafana:
+    environment:
+      GF_SERVER_ROOT_URL: ${GRAFANA_ROOT_URL:-http://localhost:3001/}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+
+  # A nested container's root is not a shared mount, so "rslave" fails there.
+  node-exporter:
+    volumes:
+      - /:/host:ro
