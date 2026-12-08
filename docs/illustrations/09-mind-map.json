@@ -1,0 +1,228 @@
+{
+  "name": "MiniOps Microservices Monitoring Platform",
+  "children": [
+    {
+      "name": "System Architecture & Core Flow",
+      "children": [
+        {
+          "name": "4 Microservices",
+          "children": [
+            {
+              "name": "Target Service",
+              "children": [
+                {
+                  "name": "Monitored app registry"
+                },
+                {
+                  "name": "SSRF protection & DNS caching"
+                },
+                {
+                  "name": "target_db (PostgreSQL)"
+                }
+              ]
+            },
+            {
+              "name": "Monitoring Service",
+              "children": [
+                {
+                  "name": "Scheduler & HTTP checks"
+                },
+                {
+                  "name": "Debouncing & incident rules"
+                },
+                {
+                  "name": "Reads metrics from Prometheus"
+                },
+                {
+                  "name": "monitoring_db (PostgreSQL)"
+                }
+              ]
+            },
+            {
+              "name": "Incident Service",
+              "children": [
+                {
+                  "name": "Incident record & timeline"
+                },
+                {
+                  "name": "Forward-only state machine"
+                },
+                {
+                  "name": "incident_db (PostgreSQL)"
+                }
+              ]
+            },
+            {
+              "name": "Notification Service",
+              "children": [
+                {
+                  "name": "Dashboard & Telegram alerts"
+                },
+                {
+                  "name": "Event deduplication"
+                },
+                {
+                  "name": "Telegram bot commands"
+                },
+                {
+                  "name": "notification_db (PostgreSQL)"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Edge & UI",
+          "children": [
+            {
+              "name": "Nginx API Gateway (port 8080)"
+            },
+            {
+              "name": "React Dashboard (port 3000)"
+            }
+          ]
+        },
+        {
+          "name": "Communication & Isolation",
+          "children": [
+            {
+              "name": "Synchronous REST over Docker DNS"
+            },
+            {
+              "name": "Shared HTTP client with retries & backoff"
+            },
+            {
+              "name": "Idempotent API design"
+            },
+            {
+              "name": "Database per service pattern"
+            },
+            {
+              "name": "Failure isolation across services"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Observability Stack",
+      "children": [
+        {
+          "name": "Metrics",
+          "children": [
+            {
+              "name": "Prometheus scraping"
+            },
+            {
+              "name": "cAdvisor & Node Exporter"
+            },
+            {
+              "name": "Custom app & API metrics"
+            },
+            {
+              "name": "Grafana Dashboards (port 3001)"
+            }
+          ]
+        },
+        {
+          "name": "Logging",
+          "children": [
+            {
+              "name": "JSON structured stdout logs"
+            },
+            {
+              "name": "Grafana Alloy log collection"
+            },
+            {
+              "name": "Loki log aggregation"
+            },
+            {
+              "name": "X-Correlation-ID request tracing"
+            }
+          ]
+        },
+        {
+          "name": "Alerting",
+          "children": [
+            {
+              "name": "Prometheus infrastructure rules"
+            },
+            {
+              "name": "Telegram bot notifications"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DevOps & CI/CD Pipeline",
+      "children": [
+        {
+          "name": "Containerization",
+          "children": [
+            {
+              "name": "Python slim non-root service Dockerfiles"
+            },
+            {
+              "name": "Multi-stage React frontend build"
+            },
+            {
+              "name": "Docker Compose (13+ containers)"
+            }
+          ]
+        },
+        {
+          "name": "GitHub Actions CI/CD",
+          "children": [
+            {
+              "name": "Static checks & linting (ruff)"
+            },
+            {
+              "name": "Parallel unit testing"
+            },
+            {
+              "name": "Full stack integration tests"
+            },
+            {
+              "name": "Publish images to GHCR"
+            }
+          ]
+        },
+        {
+          "name": "Deployment",
+          "children": [
+            {
+              "name": "GitHub Codespaces cloud Linux VM"
+            },
+            {
+              "name": "Docker-in-Docker setup"
+            },
+            {
+              "name": "Public HTTPS port forwarding"
+            },
+            {
+              "name": "Local Tunnel Fallback (Cloudflare)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Testing & Validation",
+      "children": [
+        {
+          "name": "209 Unit & API tests (SQLite/Mocks)"
+        },
+        {
+          "name": "14 Integration tests (Live stack)"
+        },
+        {
+          "name": "8 Demo Lab scenario experiments"
+        },
+        {
+          "name": "Real bugs caught via central logs"
+        }
+      ]
+    }
+  ]
+}

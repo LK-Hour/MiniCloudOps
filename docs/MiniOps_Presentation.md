@@ -236,6 +236,13 @@ Walk the diagram left to right, top to bottom:
 7. CI/CD band: GitHub Actions builds images and publishes them to GHCR; Codespaces pulls them.
 -->
 
+
+---
+
+# Architecture in detail
+
+![w:1150](illustrations/01-architecture.png)
+
 ---
 
 # The stack at a glance: 13 containers, 2 networks
@@ -296,6 +303,13 @@ SPEAKER (Thornpunleu) · 3:40–4:10
 This answers the guideline question "why is the application divided into these services?"
 Single responsibility + failure isolation. Mention we'll demonstrate the Notification outage later.
 -->
+
+
+---
+
+# Failure isolation and safe retries
+
+![w:1150](illustrations/07-failure-isolation.png)
 
 ---
 
@@ -424,6 +438,13 @@ State machine: no reopening. Unique index: the database itself guarantees one ac
 Dedup key: a retried call never sends two Telegram messages.
 -->
 
+
+---
+
+# Incident lifecycle
+
+![w:1150](illustrations/06-incident-lifecycle.png)
+
 ---
 
 # How a request flows: one outage, end to end
@@ -454,6 +475,13 @@ SPEAKER (Luy Virak) · 5:20–5:50
 Trace it with your hand on the slide: 1, 2, 3 every check; 4 only at the threshold; 5 in the background; 6 on recovery.
 End on the correlation ID: we'll use it in the logs demo.
 -->
+
+
+---
+
+# Request flow: who does what
+
+![w:1150](illustrations/02-request-flow.png)
 
 ---
 
@@ -826,6 +854,13 @@ DEMO: open github.com/LK-Hour/MiniCloudOps/actions, show a green run and the job
 Key sentence: "A commit that breaks any test can never become an image."
 -->
 
+
+---
+
+# CI/CD pipeline at a glance
+
+![w:1150](illustrations/03-cicd-pipeline.png)
+
 ---
 
 # Image publishing: GitHub Container Registry
@@ -915,6 +950,13 @@ DEMO: open the deployed dashboard URL in a private window (no GitHub login).
 Before the presentation: start the codespace and raise the idle timeout to 4 h.
 Full URLs are in the report's links table.
 -->
+
+
+---
+
+# Deployment flow
+
+![w:1150](illustrations/04-cloud-deployment.png)
 
 ---
 
@@ -1018,6 +1060,13 @@ CPU > 80 % · container mem > 85 % · host mem > 85 % · **MiniOps service down*
 SPEAKER (Panha Viraktitya) · 9:05–9:15
 The correlation ID is the key idea: one ID, one query, the full story across four services.
 -->
+
+
+---
+
+# Observability pipeline
+
+![w:1150](illustrations/05-observability.png)
 
 ---
 
@@ -1133,6 +1182,13 @@ register → first check UP → 503 → **no incident below threshold** → **ex
 SPEAKER (Ly Kimkheng)
 All three levels run automatically except the Demo Lab. CI runs integration tests on the full stack before publishing.
 -->
+
+
+---
+
+# Testing pyramid
+
+![w:1150](illustrations/08-testing-strategy.png)
 
 ---
 
@@ -1392,14 +1448,14 @@ curl -X PATCH http://localhost:8080/api/v1/targets/<id>/status
 | Time | Section | Slides | Speaker |
 | --- | --- | --- | --- |
 | 0:00–1:50 | Title, team, problem, users | 1–7 | Loem Kimhour |
-| 1:50–4:10 | Architecture, stack, services, why split, Target | 9–13 | Thornpunleu |
-| 4:10–6:50 | Monitoring, Incident/Notification, flow, tech stack, data, communication, security | 14–22 | Luy Virak, Panha Viraktitya, Thornpunleu |
-| 6:50–7:25 | Dashboard, Telegram | 23–24 | Ly Kimkheng, Panha Viraktitya |
-| 7:25–8:45 | Docker, Compose, CI/CD, GHCR, deployment | 26–30 | Loem Kimhour |
-| 8:45–9:15 | Metrics, logs | 32–33 | Panha Viraktitya |
-| 9:15–9:50 | Live demo, log investigation, bugs found | 35–37 | Ly Kimkheng, Luy Virak |
-| 9:50–10:00 | Testing, results, checklist, thanks | 39–45 | Ly Kimkheng, Loem Kimhour |
+| 1:50–4:10 | Architecture, stack, services, why split, Target | 9–15 | Thornpunleu |
+| 4:10–6:50 | Monitoring, Incident/Notification, flow, tech stack, data, communication, security | 16–26 | Luy Virak, Panha Viraktitya, Thornpunleu |
+| 6:50–7:25 | Dashboard, Telegram | 27–28 | Ly Kimkheng, Panha Viraktitya |
+| 7:25–8:45 | Docker, Compose, CI/CD, GHCR, deployment | 30–36 | Loem Kimhour |
+| 8:45–9:15 | Metrics, logs | 38–40 | Panha Viraktitya |
+| 9:15–9:50 | Live demo, log investigation, bugs found | 42–44 | Ly Kimkheng, Luy Virak |
+| 9:50–10:00 | Testing, results, checklist, thanks | 46–53 | Ly Kimkheng, Loem Kimhour |
 
 **Before presenting:** start the codespace (idle timeout 4 h) · open dashboard, Grafana, GitHub Actions, GHCR, Telegram in tabs · run `make health` · have `make integration` ready as a backup.
 
-<span class="small">Slides marked "backup" in the speaker notes (Scope, Target detail, API conventions, Security) can be skipped to stay inside 10 minutes.</span>
+<span class="small">Each full-page illustration slide can be shown instead of the text slide before it, or skipped. Slides marked "backup" in the speaker notes (Scope, Target detail, API conventions, Security) can be skipped to stay inside 10 minutes.</span>

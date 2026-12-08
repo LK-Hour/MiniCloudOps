@@ -40,6 +40,8 @@
 24. [Conclusion](#24-conclusion)
 25. [Appendices](#appendices)
 
+> Figures 2–9 were generated with Gemini Notebook from this report and checked against the code. The project mind map is in `illustrations/09-mind-map.json`.
+
 ---
 
 ## 1. Team and contributions
@@ -174,6 +176,11 @@ This table maps every requirement in the course guideline to where MiniOps meets
 
 *Figure 1. Architecture. The browser loads the React dashboard. The dashboard calls one nginx API gateway, which routes to the four FastAPI services. Each service owns a database in a shared PostgreSQL container. Green arrows are REST calls between services. Prometheus, Loki, Alloy and Grafana observe the stack. GitHub Actions builds the images and publishes them to GHCR.*
 
+![Figure 2. Detailed architecture: edge and internal networks, database per service, observability band and CI/CD band](illustrations/01-architecture.png)
+
+*Figure 2. Detailed architecture: edge and internal networks, database per service, observability band and CI/CD band.*
+
+
 ### 6.1 Layers
 
 | Layer | Components | Network |
@@ -228,6 +235,11 @@ This split shows **failure isolation**: one service going down degrades a single
 6. The first successful check calls `PATCH /api/v1/incidents/{id}/status` with `RESOLVED`. That produces an `INCIDENT_RESOLVED` notification with the downtime.
 
 Every request in this chain carries the same `X-Correlation-ID` header (`check-…` for scheduled checks), so the whole path can be found in the logs with one query.
+
+![Figure 3. One outage end to end, across the four services, tied together by one correlation ID](illustrations/02-request-flow.png)
+
+*Figure 3. One outage end to end, across the four services, tied together by one correlation ID.*
+
 
 ---
 
@@ -361,6 +373,11 @@ OPEN ───┤                                   ├──► RESOLVED  (fina
 - The incident is saved **before** the notification is attempted. If the Notification Service is down, the incident still exists and its timeline records `NOTIFICATION_FAILED`.
 - The `context` from the Monitoring Service is passed on to the notification as `details` (with `started_at`, `resolved_at`, `duration_seconds`). It is not stored, and it is limited to 8 000 bytes.
 
+![Figure 4. Incident lifecycle: debouncing, the forward-only state machine, idempotency guarantees and timeline events](illustrations/06-incident-lifecycle.png)
+
+*Figure 4. Incident lifecycle: debouncing, the forward-only state machine, idempotency guarantees and timeline events.*
+
+
 ### 7.4 Notification Service
 
 **Responsibility.** Store one notification per incident event, track read state, and deliver to Telegram. It also runs the Telegram bot.
@@ -442,6 +459,11 @@ Retries are only safe if repeating a call has no extra effect. MiniOps makes eve
 | Notification Service | Incident saved; `NOTIFICATION_FAILED` in its timeline | Next event is delivered |
 | Prometheus | `metrics_available: false`; CPU and memory `null` | Values return automatically |
 | PostgreSQL | `/health/ready` fails; standard 503 error body | Services reconnect |
+
+![Figure 5. Failure isolation, the shared HTTP client, and idempotency that makes retries safe](illustrations/07-failure-isolation.png)
+
+*Figure 5. Failure isolation, the shared HTTP client, and idempotency that makes retries safe.*
+
 
 ---
 
@@ -786,6 +808,11 @@ Tags come from `docker/metadata-action`:
 - **Concurrency:** a newer push to the same branch cancels the older run.
 - **`fail-fast: false`** in the matrices, so one failing service does not hide the results of the others.
 
+![Figure 6. The CI/CD pipeline from push to publish, image tags and rollback](illustrations/03-cicd-pipeline.png)
+
+*Figure 6. The CI/CD pipeline from push to publish, image tags and rollback.*
+
+
 ---
 
 ## 16. Cloud deployment
@@ -820,6 +847,11 @@ codespace start ──► .devcontainer/start.sh ──► make deploy ◄──
 | `.devcontainer/publish-ports.sh` | Makes ports 3000, 3001 and 8080 public |
 
 **Nothing is built in the VM.** It runs exactly the images CI tested and published.
+
+![Figure 7. Deployment flow on GitHub Codespaces](illustrations/04-cloud-deployment.png)
+
+*Figure 7. Deployment flow on GitHub Codespaces.*
+
 
 ### 16.3 Operations
 
@@ -951,6 +983,11 @@ containers ──stdout──► Docker ──socket──► Grafana Alloy ─�
 
 Firing alerts appear on the dashboard's Infrastructure page. Application incidents (a monitored app is down) go through the incident workflow and Telegram.
 
+![Figure 8. The metrics and logs pipelines](illustrations/05-observability.png)
+
+*Figure 8. The metrics and logs pipelines.*
+
+
 ---
 
 ## 18. Investigating errors with centralized logs
@@ -1037,6 +1074,11 @@ Each test uses its own correlation ID (`it-…`) and deletes what it creates. If
 | Integration | **14 passed** (about 20 s) |
 | Demo Lab | **8 of 8** scenarios passed |
 | Lint | Clean |
+
+![Figure 9. Testing pyramid and results](illustrations/08-testing-strategy.png)
+
+*Figure 9. Testing pyramid and results.*
+
 
 ---
 
